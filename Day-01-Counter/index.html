@@ -1,0 +1,95 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Counter App</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding-top: 80px;
+            background: #f1f5f9;
+        }
+
+        #count {
+            font-size: 60px;
+            color: black;
+        }
+
+        button {
+            padding: 12px 18px;
+            margin: 5px;
+            cursor: pointer;
+            border: none;
+            border-radius: 6px;
+            background: #2563eb;
+            color: white;
+        }
+        button:disabled {
+            background-color: grey;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Counter App</h1>
+    <h2 id="count">0</h2>
+
+    <button id="decrement">Decrement</button>
+    <button id="reset">Reset</button>
+    <button id="increment">Increment</button>
+
+    <script>
+        let count = 0;
+
+        // TODO 1: Select the HTML elements.
+        const counter = document.getElementById("count");
+        const dec = document.getElementById("decrement");
+        const inc = document.getElementById("increment");
+        const reset = document.getElementById("reset");
+
+        // TODO 2: Implement increment.
+        inc.addEventListener("click", function(){
+            count++;
+            
+            updateCounter();
+        })
+
+        // TODO 3: Implement decrement.
+        dec.addEventListener("click", function(){
+            if(count>0){
+                count--;
+            }
+            updateCounter();
+        })
+
+        // TODO 4: Implement reset.
+        reset.addEventListener("click", function(){
+            count = 0;
+            updateCounter();
+        })
+
+        // TODO 5: Update the displayed value
+        // and its color.
+        function updateCounter(){
+            counter.innerText = count;
+            if(count>0){
+                reset.disabled = false;
+                dec.disabled = false;
+                counter.style.color = "red";
+
+            }else{
+                reset.disabled = true;
+                dec.disabled = true;
+                counter.style.color = "black";
+            }
+        }
+        updateCounter();
+    </script>
+
+</body>
+</html>
