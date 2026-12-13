@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Search</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            display: flex;
+            justify-content: center;
+            padding: 40px 15px;
+            margin: 0;
+        }
+
+        .container {
+            background: white;
+            width: 380px;
+            max-width: 100%;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px #0002;
+            box-sizing: border-box;
+            align-self: flex-start;
+        }
+
+        h2 {
+            text-align: center;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 15px;
+        }
+
+        .product {
+            background: #f1f5f9;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 10px;
+        }
+
+        .product h3 {
+            margin: 0 0 5px;
+        }
+
+        .product p {
+            margin: 0;
+            color: #666;
+        }
+
+        #noResults {
+            display: none;
+            text-align: center;
+            color: #ef4444;
+            margin-top: 20px;
+        }
+
+        #clearBtn {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 6px;
+            margin-top: 10px;
+            cursor: pointer;
+        }
+
+        #clearBtn:disabled {
+            background: #aaa;
+            cursor: not-allowed;
+        }
+
+        #show {
+            font-size: 14px;
+            color: #666;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h2>Product Store</h2>
+
+        <input type="text" id="searchInput" aria-label="Search products" placeholder="Search products...">
+
+        <button id="clearBtn">Clear Search</button>
+
+        <div class="count">
+            <p id="show">showing 6 of 6 products</p>
+        </div>
+
+        <div id="productList">
+
+            <div class="product">
+                <h3>Laptop</h3>
+                <p>₹54,999</p>
+            </div>
+
+            <div class="product">
+                <h3>Smartphone</h3>
+                <p>₹15,999</p>
+            </div>
+
+            <div class="product">
+                <h3>Headphones</h3>
+                <p>₹1,499</p>
+            </div>
+
+            <div class="product">
+                <h3>Keyboard</h3>
+                <p>₹999</p>
+            </div>
+
+            <div class="product">
+                <h3>Mouse</h3>
+                <p>₹599</p>
+            </div>
+
+            <div class="product">
+                <h3>Smartwatch</h3>
+                <p>₹2,499</p>
+            </div>
+
+        </div>
+
+        <p id="noResults">No products found!</p>
+    </div>
+
+    <script>
+        const searchInput = document.getElementById("searchInput");
+
+        const products = document.querySelectorAll(".product");
+
+        const noResults = document.getElementById("noResults");
+
+        const show = document.getElementById("show");
+
+        const clear = document.getElementById("clearBtn");
+
+        function filterProducts() {
+            const search = searchInput.value.trim().toLowerCase();
+            let match = 0;
+            products.forEach(function (product) {
+                const name = product.querySelector("h3").textContent.toLowerCase();
+
+                if (name.includes(search)) {
+                    match++;
+                    product.style.display = "block";
+
+                }
+                else {
+                    product.style.display = "none";
+                }
+            })
+            show.textContent = `Showing ${match} of ${products.length} products`;
+            if (match == 0) {
+                noResults.style.display = "block";
+            } else {
+                noResults.style.display = "none";
+            }
+
+            if (searchInput.value === "") {
+                clear.disabled = true;
+            } else {
+                clear.disabled = false;
+            }
+        };
+
+        searchInput.addEventListener("input", filterProducts);
+
+        clear.addEventListener("click", function () {
+            searchInput.value = "";
+            filterProducts();
+        })
+
+        filterProducts();
+    </script>
+
+</body>
+
+</html>
