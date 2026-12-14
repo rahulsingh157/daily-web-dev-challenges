@@ -1,0 +1,226 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+    <title>Shopping Cart</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            background: white;
+            padding: 25px;
+            width: 340px;
+            max-width: 85%;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px #0002;
+        }
+
+        .product {
+            background: #f1f5f9;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .product h3 {
+            margin-top: 0;
+        }
+
+        .quantity {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:disabled {
+            background: #aaa;
+            cursor: not-allowed;
+        }
+
+        .summary {
+            margin-top: 20px;
+        }
+
+        .row {
+            display: flex;
+            justify-content: space-between;
+            margin: 15px 0;
+        }
+
+        .total {
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .slider-track{
+            width: 100%;
+            height: 6px;
+            background-color: #e0e0e0;
+            border-radius: 3px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+
+        .sliderFill{
+            height: 100%;
+            width: 50%;
+            background-color: #3920dc; 
+            transition: width 0.2s ease, background-color 0.3s ease;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h2>Shopping Cart</h2>
+
+        <div class="product">
+            <h3>Wireless Headphones</h3>
+            <p>₹499 per item</p>
+
+            <div class="quantity">
+                <button id="decrease"
+                        aria-label="Decrease quantity">-</button>
+
+                <strong id="quantity">1</strong>
+
+                <button id="increase"
+                        aria-label="Increase quantity">+</button>
+
+                <button id="clearBtn">clear Cart</button>
+            </div>
+        </div>
+
+        <div>
+            <p id="add-msg">Add ₹500 more for free delivery</p>
+            <div class="slider-track">
+                <div class="sliderFill" id="slider-fill"></div>
+            </div>
+            <p id="per-msg">50% towards free delivery</p>
+        </div>
+
+        <div class="summary">
+
+            <div class="row">
+                <span>Subtotal</span>
+                <span id="subtotal">₹499</span>
+            </div>
+
+            <div class="row">
+                <span>Delivery charges</span>
+                <span id="delivery">₹49</span>
+            </div>
+
+            <hr>
+
+            <div class="row total">
+                <span>Total payable</span>
+                <span id="total">₹548</span>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        const price = 499;
+        let quantity = 1;
+
+        const dec = document.getElementById("decrease");
+        const inc = document.getElementById("increase");
+        const quant = document.getElementById("quantity");
+        const st = document.getElementById("subtotal");
+        const delivery = document.getElementById("delivery");
+        const total = document.getElementById("total");
+        const clear = document.getElementById("clearBtn");
+        const sliderFill = document.getElementById("slider-fill");
+        const addMsg = document.getElementById("add-msg");
+        const perMsg = document.getElementById("per-msg");
+
+        inc.addEventListener("click", function(){
+            if(quantity>9){
+                return;
+            }
+            quantity++;
+            updateCart();
+            
+        })
+
+        dec.addEventListener("click", function(){
+            if(quantity<1){
+                return;
+            }
+            quantity--;
+            updateCart();
+        })
+
+        clear.addEventListener("click", function(){
+            quantity = 0;
+            updateCart();
+        })
+        function updateCart(){
+            let sta = quantity*price;
+            let del = 0;
+            let percent = Math.min(Math.floor((sta/999)*100),100);
+            let remaining = 999-sta;
+            if(remaining<1){
+                addMsg.textContent = "You've unlocked free delivery!";
+                addMsg.style.color = "green";
+            }else{
+                addMsg.style.color = "black";
+                addMsg.textContent = `Add ₹${remaining} more for free delivery`;
+            }
+            sliderFill.style.width = percent + '%';
+            if(percent<100){
+                perMsg.textContent = `${percent}% towards free delivery`;
+                sliderFill.style.backgroundColor = "blue";
+            }else{
+                perMsg.textContent = "100% towards free delivery";
+                sliderFill.style.backgroundColor = "green";
+            }
+            if(quantity > 0 && sta < 999){
+                del = 49;
+            }
+            
+            let ta = sta+del;
+            
+            quant.innerText = quantity;
+            st.innerText = `₹${sta}`;
+            delivery.innerText = `₹${del}`;
+            total.innerText = `₹${ta}`;
+
+            dec.disabled = quantity === 0;
+            inc.disabled = quantity === 10;
+            clear.disabled = quantity === 0;
+
+
+        }
+
+        updateCart();
+
+    </script>
+
+</body>
+</html>
