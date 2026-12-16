@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expense Tracker</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            display: flex;
+            justify-content: center;
+            padding: 30px 15px;
+            margin: 0;
+        }
+
+        .container {
+            background: white;
+            width: 420px;
+            max-width: 100%;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px #0002;
+            align-self: flex-start;
+        }
+
+        h2 {
+            text-align: center;
+        }
+
+        .balance {
+            background: #f1f5f9;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .summary {
+            display: flex;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .summary div {
+            flex: 1;
+            text-align: center;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 12px;
+        }
+
+        .income {
+            color: #16a34a;
+        }
+
+        .expense {
+            color: #dc2626;
+        }
+
+        input,
+        select,
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        li {
+            display: flex;
+            justify-content: space-between;
+            background: #f1f5f9;
+            padding: 12px;
+            margin-top: 8px;
+            border-radius: 6px;
+            gap: 10px;
+            overflow-wrap: anywhere;
+        }
+
+        #error {
+            color: #dc2626;
+            font-size: 14px;
+        }
+
+        .delete-btn {
+            width: auto;
+            padding: 6px 12px;
+            margin: 0;
+            background: #dc2626;
+            font-size: 12px;
+            flex-shrink: 0;
+        }
+
+        li {
+            align-items: center;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h2>Expense Tracker</h2>
+
+        <div class="balance">
+            Available Balance
+            <h1 id="balance">₹0</h1>
+        </div>
+
+        <div class="summary">
+            <div>
+                Income
+                <h3 id="income" class="income">₹0</h3>
+            </div>
+
+            <div>
+                Expenses
+                <h3 id="expense" class="expense">₹0</h3>
+            </div>
+        </div>
+
+        <input type="text" id="transactionName" placeholder="Transaction name">
+
+        <input type="number" id="amount" placeholder="Enter amount">
+
+        <select id="type">
+            <option value="income">Income</option>
+            <option value="expense">Expense</option>
+        </select>
+
+        <button id="addBtn">Add Transaction</button>
+
+        <p id="error"></p>
+
+        <h3>Transaction History</h3>
+
+        <ul id="transactionList"></ul>
+
+    </div>
+
+    <script>
+
+        const transactions = JSON.parse(localStorage.getItem("transactions")) || [];
+
+        const balance = document.getElementById("balance");
+        const income = document.getElementById("income");
+        const expense = document.getElementById("expense");
+        const transName = document.getElementById("transactionName");
+        const amount = document.getElementById("amount");
+        const transType = document.getElementById("type");
+        const addBtn = document.getElementById("addBtn");
+        const error = document.getElementById("error");
+        const transList = document.getElementById("transactionList");
+
+        addBtn.addEventListener("click", function () {
+            let name = transName.value.trim();
+            const value = Number(amount.value);
+            if (name == "" || value <= 0 || !Number.isFinite(value)) {
+                error.textContent = "please enter a valid transaction details!!";
+                return;
+            }
+            error.textContent = "";
+            let obj = { tname: name, tamount: value, ttype: transType.value };
+            transactions.push(obj);
+            saveTransactions();
+            renderTransactions();
+            transName.value = "";
+            amount.value = "";
+            transName.focus();
+        })
+
+        function renderTransactions() {
+            let totalIncome = 0;
+            let totalExpense = 0;
+            transList.textContent = "";
+            transactions.forEach(function (transaction, index) {
+                let li = document.createElement("li");
+                const nameText = document.createElement("span");
+                const amountText = document.createElement("span");
+                const deleteBtn = document.createElement("button");
+                deleteBtn.classList.add("delete-btn");
+                deleteBtn.addEventListener("click", function () {
+                    transactions.splice(index, 1);
+                    saveTransactions();
+                    renderTransactions();
+                })
+                deleteBtn.textContent = "Delete";
+                nameText.textContent = transaction.tname;
+                if (transaction.ttype === "income") {
+                    totalIncome += transaction.tamount;
+                    amountText.textContent = `+ ₹${transaction.tamount}`;
+                    amountText.style.color = "green";
+                } else {
+                    totalExpense += transaction.tamount;
+                    amountText.textContent = `- ₹${transaction.tamount}`;
+                    amountText.style.color = "red";
+                }
+
+                li.appendChild(nameText);
+                li.appendChild(amountText);
+                li.appendChild(deleteBtn);
+                transList.appendChild(li);
+
+            });
+
+            let AvailableBln = totalIncome - totalExpense;
+
+            if (AvailableBln > 0) {
+                balance.style.color = "green";
+            } else if (AvailableBln < 0) {
+                balance.style.color = "red";
+            } else {
+                balance.style.color = "black";
+            }
+
+            balance.textContent = `₹${AvailableBln}`;
+            income.textContent = `₹${totalIncome}`;
+            expense.textContent = `₹${totalExpense}`;
+        }
+
+        function saveTransactions() {
+            localStorage.setItem(
+                "transactions",
+                JSON.stringify(transactions)
+            );
+        }
+        renderTransactions();
+
+    </script>
+
+</body>
+
+</html>
