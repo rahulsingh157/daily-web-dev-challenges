@@ -1,0 +1,226 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+    <title>Theme Toggle</title>
+
+    <style>
+        :root {
+            --background: #f1f5f9;
+            --card: #ffffff;
+            --text: #1e293b;
+            --secondary: #64748b;
+            --border: #e2e8f0;
+            --surface: #f8fafc;
+        }
+
+        body.dark {
+            --background: #0f172a;
+            --card: #1e293b;
+            --text: #f1f5f9;
+            --secondary: #94a3b8;
+            --border: #334155;
+            --surface: #334155;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: var(--background);
+            color: var(--text);
+            margin: 0;
+            padding: 30px 15px;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        button {
+            background: var(--card);
+            color: var(--text);
+            border: 1px solid var(--border);
+            padding: 10px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .card {
+            background: var(--card);
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            margin-top: 20px;
+            transition: background 0.3s;
+        }
+
+        .profile {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .avatar {
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            background: #2563eb;
+            color: white;
+            display: grid;
+            place-items: center;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        h3 {
+            margin: 0;
+        }
+
+        p {
+            color: var(--secondary);
+        }
+
+        .stats {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .stat {
+            flex: 1;
+            background: var(--surface);
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .track {
+            height: 8px;
+            background: var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .fill {
+            width: 16.67%;
+            height: 100%;
+            background: #2563eb;
+        }
+
+        #themeStatus {
+            text-align: center;
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <header>
+            <h2>My Dashboard</h2>
+
+            <button id="themeBtn">
+                🌙 Dark Mode
+            </button>
+        </header>
+
+        <div class="card">
+
+            <div class="profile">
+                <div class="avatar">RS</div>
+
+                <div>
+                    <h3>Rahul Singh</h3>
+                    <p>Frontend Developer</p>
+                </div>
+            </div>
+
+            <div class="stats">
+                <div class="stat">
+                    <p>Projects completed</p>
+                    <h3>5</h3>
+                </div>
+
+                <div class="stat">
+                    <p>Learning goal</p>
+                    <h3>30</h3>
+                </div>
+            </div>
+
+            <h4>Learning Progress</h4>
+
+            <div class="track">
+                <div class="fill"></div>
+            </div>
+
+            <p>5 of 30 challenges completed</p>
+
+        </div>
+
+        <p id="themeStatus">Current theme: Light</p>
+
+    </div>
+
+    <script>
+
+        
+        const themeBtn = document.getElementById("themeBtn");
+        const themeStatus = document.getElementById("themeStatus");
+        const body = document.body;
+
+  
+        let systheme = window.matchMedia("(prefers-color-scheme: dark)").matches? "dark" : "light";
+        let theme = localStorage.getItem("theme") || systheme;
+
+       
+        function updateTheme(){
+            if(theme==="dark"){
+                body.classList.add("dark");
+                themeBtn.textContent = "☀️ Light Mode";
+                themeStatus.textContent = "Current theme: Dark";
+            }else{
+                body.classList.remove("dark");
+                themeBtn.textContent = "🌙 Dark Mode";
+                themeStatus.textContent = "Current theme: Light";
+
+            }
+        }
+
+        themeBtn.addEventListener("click", toggleTheme)
+
+        function toggleTheme(){
+            theme = theme === "light" ? "dark" : "light";
+            localStorage.setItem("theme", theme);
+            updateTheme();
+        }
+
+        document.addEventListener("keydown", function(event){
+            if(event.altKey && event.key.toLowerCase()==="t"){
+                event.preventDefault();
+                toggleTheme();
+            }
+        })
+
+        updateTheme();
+
+
+    </script>
+
+</body>
+</html>
