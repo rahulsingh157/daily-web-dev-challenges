@@ -1,0 +1,338 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+    <title>Registration Form</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            display: flex;
+            justify-content: center;
+            padding: 30px 15px;
+            margin: 0;
+        }
+
+        .container {
+            background: white;
+            width: 400px;
+            max-width: 100%;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px #0002;
+        }
+
+        h2 {
+            text-align: center;
+        }
+
+        .field {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 15px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #2563eb;
+        }
+
+        input.invalid {
+            border-color: #dc2626;
+        }
+
+        .error {
+            color: #dc2626;
+            font-size: 12px;
+            margin: 5px 0 0;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        #success {
+            color: #16a34a;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .password-wrapper {
+            display: flex;
+            gap: 8px;
+        }
+
+        .password-wrapper input {
+            flex: 1;
+            min-width: 0;
+        }
+
+        #togglePassword {
+            width: auto;
+            background: #e2e8f0;
+            color: #334155;
+        }
+
+        .strength-track {
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 10px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+
+        #strengthFill {
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s;
+            border-radius: 10px;
+        }
+
+        #strengthText {
+            font-size: 12px;
+            margin: 5px 0;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Create Account</h2>
+
+        <form id="registerForm" novalidate>
+
+            <div class="field">
+                <label for="fullName">Full name</label>
+                <input type="text" id="fullName"
+                       placeholder="Enter your name">
+                <p class="error" id="nameError"></p>
+            </div>
+
+            <div class="field">
+                <label for="email">Email address</label>
+                <input type="email" id="email"
+                       placeholder="Enter your email">
+                <p class="error" id="emailError"></p>
+            </div>
+
+            <div class="field">
+                <label for="password">Password</label>
+                <div class="password-wrapper">
+                    <input type="password" id="password"
+                        placeholder="Minimum 8 characters">
+
+                    <button type="button" id="togglePassword">
+                        Show
+                    </button>
+                </div>
+                <p class="error" id="passwordError"></p>
+                <div class="strength-track">
+                    <div id="strengthFill"></div>
+                </div>
+
+                <p id="strengthText"></p>
+            </div>
+
+            <div class="field">
+                <label for="confirmPassword">
+                    Confirm password
+                </label>
+                <input type="password" id="confirmPassword"
+                       placeholder="Re-enter password">
+                <p class="error" id="confirmError"></p>
+            </div>
+
+            <button type="submit">Create Account</button>
+
+            <p id="success"></p>
+
+        </form>
+    </div>
+
+    <script>
+
+        const registerForm = document.getElementById("registerForm");
+        const fullName = document.getElementById("fullName");
+        const email = document.getElementById("email");
+        const password = document.getElementById("password");
+        const confirmPassword = document.getElementById("confirmPassword");
+        const success = document.getElementById("success");
+        const nameError = document.getElementById("nameError");
+        const emailError = document.getElementById("emailError");
+        const passwordError = document.getElementById("passwordError");
+        const confirmError = document.getElementById("confirmError");
+        const togglePassword = document.getElementById("togglePassword");
+        const strengthFill = document.getElementById("strengthFill");
+        const strengthText = document.getElementById("strengthText");
+
+        function updateStrength(){
+            const passwordValue = password.value;
+            if(passwordValue === ""){
+                strengthFill.style.width = "0%";
+                strengthText.textContent = "";
+                return;
+            }
+            let score = 0;
+            if(passwordValue.length>=8){
+                score++;
+            }
+            if(/[A-Z]/.test(passwordValue)){
+                score++;
+            }
+            if(/[0-9]/.test(passwordValue)){
+                score++;
+            }
+            if(/[^A-Za-z0-9\s]/.test(passwordValue)){
+                score++;
+            }
+
+            const percent = score * 25;
+            strengthFill.style.width = percent + "%";
+            if(score===0 || score===1) {
+                strengthText.textContent = "weak";
+                strengthText.style.color = "red";
+                strengthFill.style.backgroundColor = "red";
+            }
+            else if(score===2 || score===3){
+                strengthText.textContent = "Medium";
+                strengthText.style.color = "#d97706";
+                strengthFill.style.backgroundColor = "#d97706";
+            }else{
+                strengthText.textContent = "strong";
+                strengthText.style.color = "green";
+                strengthFill.style.backgroundColor = "green";
+            }
+
+
+        }
+
+        togglePassword.addEventListener("click", function(){
+            const isPassword = password.type === "password";
+            if(isPassword){
+                password.type = "text";
+                togglePassword.textContent = "hide";
+            }else{
+                password.type = "password";
+                togglePassword.textContent = "show";
+            }
+        })
+
+        registerForm.addEventListener("submit", function(event){
+            event.preventDefault();
+            const nameValid = validateName();
+            const emailValid = validateEmail();
+            const passwordValid = validatePassword();
+            const confirmPasswordValid = validateConfirmPassword();
+
+            const isValid = nameValid && emailValid && passwordValid && confirmPasswordValid;
+            if(isValid){
+                success.textContent = "Registration successful!";
+            }else{
+                success.textContent = "";
+            }
+
+        })
+
+        fullName.addEventListener("input", validateName);
+        email.addEventListener("input", validateEmail);
+        password.addEventListener("input", function(){
+            validatePassword();
+            validateConfirmPassword();
+            updateStrength();
+        });
+        confirmPassword.addEventListener("input", validateConfirmPassword);
+
+        function validateName(){
+            const nameValue = fullName.value.trim();
+            if(nameValue.length<3){
+                showError(fullName, nameError, "Name must contain at least 3 characters.")
+                return false;
+            }else{
+                clearError(fullName, nameError);
+                return true;
+            }
+        }
+        function validateEmail(){
+            const emailValue = email.value.trim();
+            const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if(!emailPattern.test(emailValue)){
+                showError(email, emailError, "Enter a valid email address.");
+                return false;
+            }else{
+                clearError(email, emailError);
+                return true;
+            }
+
+        }
+        function validatePassword(){
+            const passwordValue = password.value;
+            if(passwordValue.length<8){
+                showError(password, passwordError, "Password must contain at least 8 characters.")
+                return false;
+            }else{
+                clearError(password, passwordError)
+                return true;
+            }
+
+        }
+        function validateConfirmPassword(){
+            const confirmPasswordValue = confirmPassword.value;
+            const passwordValue = password.value;
+            if(confirmPasswordValue==="" || passwordValue !== confirmPasswordValue){
+                showError(confirmPassword, confirmError, "Passwords must match.")
+                return false;
+            }else{
+                clearError(confirmPassword, confirmError);
+                return true;
+            }
+
+        }
+
+        registerForm.addEventListener("input", function(){
+            success.textContent = "";
+        })
+
+
+        function clearError(input, errorElement){
+            errorElement.textContent = "";
+            input.classList.remove("invalid");
+
+        }
+
+        function showError(input, errorElement, messages){
+            errorElement.textContent = messages;
+            input.classList.add("invalid");
+        }
+
+    </script>
+
+</body>
+</html>
