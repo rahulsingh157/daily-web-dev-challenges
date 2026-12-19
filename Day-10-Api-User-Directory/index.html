@@ -1,0 +1,199 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+    <title>User Directory</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            margin: 0;
+            padding: 30px 15px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px #0001;
+        }
+
+        h2 {
+            text-align: center;
+        }
+
+        button {
+            display: block;
+            margin: 15px auto;
+            padding: 12px 24px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        button:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        #status {
+            text-align: center;
+            font-size: 14px;
+            color: #64748b;
+        }
+
+        #status.error {
+            color: #dc2626;
+        }
+
+        #userList {
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+        }
+
+        .user-card {
+            border: 1px solid #e2e8f0;
+            padding: 16px;
+            border-radius: 10px;
+            overflow-wrap: anywhere;
+        }
+
+        .avatar {
+            width: 45px;
+            height: 45px;
+            background: #dbeafe;
+            color: #2563eb;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            font-weight: bold;
+        }
+
+        .user-card h3 {
+            margin: 12px 0;
+            font-size: 17px;
+        }
+
+        .user-card p {
+            color: #64748b;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>User Directory</h2>
+
+        <button id="loadBtn">Load Users</button>
+
+        <p id="status">
+            Click Load Users to get started.
+        </p>
+
+        <div id="userList"></div>
+    </div>
+
+    <script>
+        const API_URL = "https://jsonplaceholder.typicode.com/users";
+
+        const loadBtn = document.getElementById("loadBtn");
+
+        const status = document.getElementById("status");
+
+        const userList = document.getElementById("userList");
+
+    
+        loadBtn.addEventListener("click", fetchUsers);
+
+        async function fetchUsers() {
+
+  
+            status.textContent = "Loading users...";
+            status.classList.remove("error");
+
+            loadBtn.disabled = true;
+            loadBtn.textContent = "Loading..";
+
+            try{
+                const response = await fetch(API_URL);
+                if(!response.ok){
+                    throw new Error("failed to fetch user");
+                    
+                }
+                const users = await response.json();
+
+                renderUsers(users);
+
+                status.textContent = `${users.length} users loaded successfully`;
+                
+            }
+            catch(error){
+                status.textContent = "failed to load user";
+                status.classList.add("error");
+                console.error(error);
+            }
+            finally{
+                loadBtn.disabled = false;
+                loadBtn.textContent = "load users";
+            }
+        }
+
+        function renderUsers(users) {
+
+            userList.textContent = "";
+
+            users.forEach(function(user){
+                const card = document.createElement("div");
+                card.classList.add("user-card");
+
+                const initials = user.name
+                .split(" ")
+                .map(function(word){
+                    return word[0];
+                })
+                .join("");
+
+                const avatar = document.createElement("div");
+                avatar.classList.add("avatar");
+                avatar.textContent = initials;
+
+                const name = document.createElement("h3");
+                name.textContent = user.name;
+
+                const email = document.createElement("p");
+                email.textContent = user.email;
+                
+                const company = document.createElement("p");
+                company.textContent = `Company: ${user.company.name}`;
+
+                const city = document.createElement("p");
+                city.textContent = `City: ${user.address.city}`;
+                card.append(avatar);
+                card.append(name);
+                card.append(email);
+                card.append(company);
+                card.append(city);
+
+                userList.append(card);
+            })
+        }
+    </script>
+
+</body>
+</html>
