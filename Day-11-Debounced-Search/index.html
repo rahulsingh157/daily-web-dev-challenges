@@ -1,0 +1,251 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+    <title>Debounced Search</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+        }
+
+        h2 {
+            text-align: center;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 16px;
+        }
+
+        .stats {
+            display: flex;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .stat {
+            flex: 1;
+            background: #f1f5f9;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .stat strong {
+            display: block;
+            font-size: 24px;
+            margin-top: 8px;
+        }
+
+        #status {
+            font-size: 14px;
+            color: #64748b;
+        }
+
+        #skillList {
+            padding: 0;
+            list-style: none;
+        }
+
+        #skillList li {
+            padding: 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            margin-bottom: 8px;
+        }
+
+        #clearBtn {
+            width: 100%;
+            padding: 10px;
+            margin-top: 10px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        #clearBtn:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        .delay-control {
+            margin-top: 15px;
+            padding: 15px;
+            background: #f1f5f9;
+            border-radius: 8px;
+        }
+
+        .delay-control label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+        }
+
+        #delaySlider {
+            width: 100%;
+            margin-top: 12px;
+            padding: 0;
+            accent-color: #2563eb;
+            cursor: pointer;
+        }
+
+        #delayValue {
+            color: #2563eb;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h2>Developer Skill Search</h2>
+
+        <input type="text" id="searchInput"
+               placeholder="Search skills...">
+        
+        <button id="clearBtn" disabled>Clear Search</button>
+
+        <div class="delay-control">
+            <label for="delaySlider">
+                Debounce Delay:
+                <strong id="delayValue">500 ms</strong>
+            </label>
+
+            <input type="range"
+                id="delaySlider"
+                min="100"
+                max="1500"
+                step="100"
+                value="500">
+        </div>
+
+        <div class="stats">
+            <div class="stat">
+                Input events
+                <strong id="inputCount">0</strong>
+            </div>
+
+            <div class="stat">
+                Search operations
+                <strong id="searchCount">0</strong>
+            </div>
+        </div>
+
+        <p id="status"></p>
+
+        <ul id="skillList"></ul>
+    </div>
+
+    <script>
+
+        const skills = [
+            "HTML",
+            "CSS",
+            "JavaScript",
+            "TypeScript",
+            "React",
+            "Next.js",
+            "Node.js",
+            "Express.js",
+            "MongoDB",
+            "Git"
+        ];
+
+        const searchInput = document.getElementById("searchInput");
+        const inputCount = document.getElementById("inputCount");
+        const searchCount = document.getElementById("searchCount");
+        const status = document.getElementById("status");
+        const skillList = document.getElementById("skillList");
+        const clearBtn = document.getElementById("clearBtn");
+        const delaySlider = document.getElementById("delaySlider");
+        const delayValue = document.getElementById("delayValue");
+
+        let timer;
+        let totalInputs  = 0;
+        let totalSearches = 0;
+        let debounceDelay = 500;
+
+        function renderSkills(query){
+
+            const search = query.trim().toLowerCase();
+
+            const filteredSkills = skills.filter(function(skill){
+                return skill.toLowerCase().includes(search);
+            });
+
+            skillList.textContent = "";
+
+            filteredSkills.forEach(function(skill){
+                const li = document.createElement("li");
+                li.textContent = skill;
+                skillList.appendChild(li);
+                
+            })
+            if(filteredSkills.length === 0){
+                status.textContent = "No matching skills found.";
+            }else{
+                status.textContent = `Showing ${filteredSkills.length} of ${skills.length} skills`;
+            }
+
+        }
+
+        searchInput.addEventListener("input", function(){
+            totalInputs++;
+            inputCount.textContent = totalInputs;
+
+            status.textContent = "Searching...";
+
+            clearTimeout(timer);
+
+            timer = setTimeout(function(){
+                totalSearches++;
+                searchCount.textContent = totalSearches;
+                renderSkills(searchInput.value);
+            }, debounceDelay);
+
+            clearBtn.disabled = searchInput.value === "";
+        })
+
+        clearBtn.addEventListener("click", function(){
+            clearTimeout(timer);
+            searchInput.value = "";
+            renderSkills("");
+            clearBtn.disabled = true;
+            searchInput.focus();
+        })
+
+        delaySlider.addEventListener("input", function(){
+            debounceDelay = Number(delaySlider.value);
+            delayValue.textContent = `${debounceDelay} ms`;
+        })
+
+        renderSkills("");
+
+
+    </script>
+
+</body>
+</html>
