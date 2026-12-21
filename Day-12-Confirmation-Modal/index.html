@@ -222,9 +222,9 @@
         function closeModal(){
             overlay.classList.remove("active");
             dashboard.inert = false;
+            overlay.inert = true;
 
-            if(deleteBtn.isConnected){
-                overlay.inert = true;
+            if(deleteBtn.isConnected && !project.hidden){
                 deleteBtn.focus();
             }
         }
@@ -286,7 +286,6 @@
                     undoBtn.textContent = `Undo(${remainingSeconds}s)`;
                 }
             }, 1000);
-            status.focus();
         })
 
         undoBtn.addEventListener("click", function(){
