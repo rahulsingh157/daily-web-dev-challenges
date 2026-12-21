@@ -1,0 +1,305 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+    <title>Confirmation Modal</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            padding: 25px;
+            margin: 0;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+        }
+
+        .project {
+            border: 1px solid #cbd5e1;
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        button {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .danger {
+            background: #dc2626;
+            color: white;
+        }
+
+        .secondary {
+            background: #e2e8f0;
+            color: #334155;
+        }
+
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+
+            opacity: 0;
+            visibility: hidden;
+
+            transition: opacity 0.3s ease,
+                        visibility 0.3s ease;
+        }
+
+        .overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            position: relative;
+            background: white;
+            width: 100%;
+            max-width: 400px;
+            padding: 25px;
+            border-radius: 12px;
+            transform: translateY(-20px) scale(0.95);
+            opacity: 0;
+
+            transition: transform 0.3s ease,
+                        opacity 0.3s ease;
+        }
+
+        .overlay.active .modal {
+            transform: translateY(0) scale(1);
+            opacity: 1;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: transparent;
+            font-size: 22px;
+        }
+
+        .actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        #status {
+            color: #16a34a;
+            font-weight: bold;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1e293b;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            z-index: 1000;
+        }
+
+        .toast[hidden] {
+            display: none;
+        }
+
+        #undoBtn {
+            background: transparent;
+            color: #93c5fd;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container" id="dashboard">
+
+        <h2>Project Dashboard</h2>
+
+        <div class="project" id="project">
+            <h3>Portfolio Website</h3>
+            <p>React · Personal project</p>
+
+            <button class="danger" id="deleteBtn">
+                Delete
+            </button>
+        </div>
+
+        <p id="status" role="status" tabindex="-1"></p>
+
+        <div id="toast" class="toast" hidden>
+            <span>Project deleted.</span>
+            <button id="undoBtn">Undo(5s)</button>
+        </div>
+
+    </div>
+
+    <div class="overlay" id="overlay" inert>
+
+        <div class="modal"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="modalTitle">
+
+            <button class="close-btn"
+                    id="closeBtn"
+                    aria-label="Close dialog">
+                &times;
+            </button>
+
+            <h2 id="modalTitle">Delete project?</h2>
+
+            <p>Are you sure you want to delete
+               Portfolio Website?</p>
+
+            <p>You can undo this action within 5 seconds.</p>
+
+            <div class="actions">
+                <button class="secondary" id="cancelBtn">
+                    Cancel
+                </button>
+
+                <button class="danger" id="confirmBtn">
+                    Confirm Delete
+                </button>
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+
+        const dashboard = document.getElementById("dashboard");
+        const project = document.getElementById("project");
+        const deleteBtn = document.getElementById("deleteBtn");
+        const status = document.getElementById("status");
+        const overlay = document.getElementById("overlay");
+        const closeBtn = document.getElementById("closeBtn");
+        const cancelBtn = document.getElementById("cancelBtn");
+        const confirmBtn = document.getElementById("confirmBtn");
+        const toast = document.getElementById("toast");
+        const undoBtn = document.getElementById("undoBtn");
+
+        let deleteTimer;
+        let countdownTimer;
+
+        function openModal(){
+            overlay.classList.add("active");
+            dashboard.inert = true;
+            overlay.inert = false;
+            cancelBtn.focus();
+        }
+
+        function closeModal(){
+            overlay.classList.remove("active");
+            dashboard.inert = false;
+
+            if(deleteBtn.isConnected){
+                overlay.inert = true;
+                deleteBtn.focus();
+            }
+        }
+
+        deleteBtn.addEventListener("click", openModal);
+
+        document.addEventListener("keydown", function(event){
+
+            if(event.key === "Escape" && overlay.classList.contains("active")){
+                closeModal();
+            }
+            if(event.key === "Tab" && overlay.classList.contains("active")){
+                if(event.shiftKey && document.activeElement === closeBtn){
+                    event.preventDefault();
+                    confirmBtn.focus();
+
+                }else if(!event.shiftKey && document.activeElement === confirmBtn){
+
+                    event.preventDefault();
+
+                    closeBtn.focus();
+
+                }
+            }
+
+        });
+
+        overlay.addEventListener("click", function(event){
+            if(event.target === overlay){
+                closeModal();
+            }
+
+        });
+        cancelBtn.addEventListener("click", closeModal);
+        closeBtn.addEventListener("click", closeModal);
+
+        confirmBtn.addEventListener("click", function(){
+            project.hidden = true;
+            closeModal();
+            toast.hidden = false;
+            status.textContent = "Project deleted";
+            undoBtn.focus();
+            let remainingSeconds = 5;
+            undoBtn.textContent = `Undo(${remainingSeconds}s)`;
+            deleteTimer = setTimeout(function(){
+            clearInterval(countdownTimer);
+            const undoFocused = document.activeElement === undoBtn;
+            project.remove();
+            toast.hidden = true;
+            status.textContent = "Project permanently deleted.";
+            if(undoFocused){
+                status.focus();
+            }
+
+        }, 5000);
+            countdownTimer = setInterval(function(){
+                remainingSeconds -= 1;
+                if(remainingSeconds > 0){
+                    undoBtn.textContent = `Undo(${remainingSeconds}s)`;
+                }
+            }, 1000);
+            status.focus();
+        })
+
+        undoBtn.addEventListener("click", function(){
+            clearTimeout(deleteTimer);
+            clearInterval(countdownTimer);
+            project.hidden = false;
+            toast.hidden = true;
+            status.textContent = "Project restored";
+            deleteBtn.focus();
+        })
+
+
+    </script>
+
+</body>
+</html>
