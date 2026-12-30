@@ -1,0 +1,27 @@
+.search-input {
+    width: 100%;
+    padding: 14px 16px;
+    margin: 20px 0;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    font: inherit;
+    background: white;
+    color: #0f172a;
+    outline: none;
+}
+
+.search-input:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.empty-search {
+    text-align: center;
+    padding: 30px;
+    color: #64748b;
+}
+
+.summary {
+    margin-bottom: 20px;
+    font-weight: 500;
+}
