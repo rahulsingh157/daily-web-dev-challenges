@@ -15,35 +15,40 @@
         body {
             font-family: Arial, sans-serif;
             background: #f1f5f9;
-            padding: 25px 15px;
+            padding: 32px 20px;
             margin: 0;
         }
 
         .container {
-            max-width: 650px;
+            max-width: 1100px;
             margin: auto;
             background: white;
-            padding: 25px;
-            border-radius: 12px;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px #0f172a0d;
         }
 
         h2 {
             text-align: center;
+            margin: 0 0 24px;
         }
 
         .filters {
             display: flex;
             flex-wrap: wrap;
-            gap: 8px;
-            margin-bottom: 15px;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 18px;
         }
 
         .filter-btn {
-            padding: 9px 14px;
+            padding: 10px 16px;
             border: 1px solid #cbd5e1;
             background: white;
-            border-radius: 6px;
+            border-radius: 8px;
             cursor: pointer;
+            font: inherit;
+            transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
         }
 
         .filter-btn.active {
@@ -52,69 +57,99 @@
             border-color: #2563eb;
         }
 
+        .filter-btn:hover:not(.active) {
+            background: #eff6ff;
+            border-color: #93c5fd;
+        }
+
         #resultCount {
             color: #64748b;
             font-size: 14px;
+            margin: 0 0 14px;
         }
 
         .products {
             display: grid;
-            grid-template-columns:
-                repeat(auto-fit, minmax(140px, 1fr));
-            gap: 12px;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+            gap: 18px;
         }
 
         .product {
             border: 1px solid #e2e8f0;
-            padding: 15px;
-            border-radius: 8px;
+            padding: 16px;
+            border-radius: 12px;
+            transition: transform 160ms ease, box-shadow 160ms ease;
+        }
+
+        .product:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px #0f172a12;
         }
 
         .product-icon {
             background: #f1f5f9;
-            text-align: center;
-            font-size: 40px;
-            padding: 20px;
-            border-radius: 6px;
+            display: grid;
+            place-items: center;
+            aspect-ratio: 4 / 3;
+            font-size: 48px;
+            border-radius: 8px;
         }
 
         .product h3 {
-            font-size: 16px;
+            font-size: 17px;
+            margin: 14px 0 8px;
         }
 
         .category {
             color: #64748b;
             font-size: 13px;
+            margin: 0;
         }
 
         .price {
             color: #16a34a;
             font-weight: bold;
+            font-size: 18px;
+            margin: 12px 0 0;
         }
 
         #searchInput {
-            width: 100%;
-            padding: 12px;
+            flex: 1 1 220px;
+            min-width: 0;
+            padding: 11px 12px;
             border: 1px solid #cbd5e1;
-            border-radius: 6px;
-            margin-bottom: 15px;
+            border-radius: 8px;
             font-size: 15px;
             outline: none;
         }
 
         #searchInput:focus {
             border-color: #2563eb;
+            box-shadow: 0 0 0 3px #2563eb20;
         }
 
         #sortPrice {
-            width: 100%;
-            padding: 10px;
+            flex: 1 1 200px;
+            padding: 11px 12px;
             border: 1px solid #cbd5e1;
-            border-radius: 6px;
+            border-radius: 8px;
             background: white;
             font-size: 14px;
-            margin-bottom: 10px;
             cursor: pointer;
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 16px 12px;
+            }
+
+            .container {
+                padding: 20px 16px;
+            }
+
+            .filters > * {
+                flex-basis: 100%;
+            }
         }
     </style>
 </head>
